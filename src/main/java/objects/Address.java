@@ -13,7 +13,7 @@ public class Address {
     private String street;
     private String suite;
     private String city;
-    private long zipcode;
+    private String zipcode;
     private Geo geo;
 
 
