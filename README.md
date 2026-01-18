@@ -81,7 +81,7 @@ testdata.headers.content-type = application/json; charset=utf-8
 
 ## Running Tests
 
-1. Clone the repository.
+1. Clone the repository: https://autocode.git.epam.com/laura_zamora/api-automation-task.git.
 2. Navigate to the project directory.
 3. Run `mvn clean test` to execute all tests.
 
