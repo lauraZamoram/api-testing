@@ -1,119 +1,176 @@
 package services;
 
-import io.restassured.response.Response;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import objects.User;
-import static io.restassured.RestAssured.given;
+import org.hamcrest.Matchers;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import java.util.Arrays;
+import java.util.List;
 import static data.UserServiceData.*;
+import static io.restassured.RestAssured.given;
+import static io.restassured.http.ContentType.JSON;
+import static org.apache.http.HttpHeaders.CONTENT_TYPE;
+import static org.apache.http.HttpStatus.*;
+import static utils.TestDataReader.*;
 
 /**
  * Class that implements CRUD methods for the Users
  */
-@Data
-@NoArgsConstructor
+
 public class UserService {
-    private Response response;
-    private int statusCode;
-    private String header;
-    private int usersLength;
-    private User[] users;
+    private static Logger logger = LoggerFactory.getLogger(UserService.class);
+    private static UserService userService;
+    private static final String BASE_URL = getTestData("testdata.urls.base-url");
 
-    /**
-     * Performs the GET method and filters by id
-     * @param id of the user that wants to get
-     * @return current UserService instance
-     */
-    public UserService getUserById(int id){
-        response =
-                given().
-                        queryParam(ID, id).
-                when().
-                        get(ENDPOINT).
-                then().
-                        extract().response();
-        saveMetadata(response);
-        return this;
+    private UserService() {
+    }
+
+    public static UserService getUserService() {
+        if (userService == null) {
+            return new UserService();
+        } else {
+            return userService;
+        }
+
     }
 
     /**
-     * Performs GET method returning all the users in the endpoint
-     * @return  current UserService instance
+     * Method that returns the user specified by the given id
+     * @param id of the user
+     * @return the user that was requested
      */
-    public UserService getUsers(){
-        response=
-                given().
-                when().
-                        get(ENDPOINT).
-                then().
-                        extract().response();
-        saveMetadata(response);
-        return this;
+    public static User getUserById(Object id) {
+        User user = null;
+        try {
+            user =
+                    given().
+                            pathParam("id", id).
+                    when().
+                            get(BASE_URL + "/{id}", id).
+                    then().
+                            assertThat().
+                            time(Matchers.lessThan(TIME_FOR_SINGLE_REQUEST)).
+                            statusCode(SC_OK).
+                            header(CONTENT_TYPE, JSON + UTF_8).
+                            extract().response().as(User.class);
+        } catch (NullPointerException e) {
+            logger.error(NULL_POINTER_EXCEPTION_MESSAGE, e);
+        } catch (AssertionError e) {
+            logger.error(ASSERTION_ERROR_EXCEPTION_MESSAGE + e);
+        }
+        return user;
     }
 
     /**
-     * Performs the POST method
+     * Method that returns all the users of the endpoint
+     * @return a list of users
+     */
+    public static List<User> getAllUsers() {
+        User[] users = null;
+        try {
+            users =
+                    given().
+                    when().
+                            get(BASE_URL).
+                    then().
+                            assertThat().
+                            time(Matchers.lessThan(TIME_FOR_MULTIPLE_REQUESTS)).
+                            statusCode(SC_OK).
+                            header(CONTENT_TYPE, JSON + UTF_8).
+                            extract().response().as(User[].class);
+        }catch (NullPointerException e) {
+            logger.error(NULL_POINTER_EXCEPTION_MESSAGE, e);
+        } catch (AssertionError e) {
+            logger.error(ASSERTION_ERROR_EXCEPTION_MESSAGE, e);
+        }
+        return Arrays.asList(users);
+    }
+
+    /**
+     * Method to create a new user
      * @param user that wants to be created
-     * @return current UserService instance
+     * @return the created user
      */
-    public UserService createUser(User user){
-        response =
-                given().
-                        header(CONTENT_TYPE, APPLICATION_JSON).
-                        body(user).
-                when().
-                        post(ENDPOINT).
-                then().
-                        extract().response();
-        saveMetadata(response);
-        return this;
+    public static User createUser(User user) {
+        User createdUser = null;
+        try {
+            createdUser =
+            given().
+                    header(CONTENT_TYPE, JSON).
+                    body(user).
+            when().
+                    post(BASE_URL).
+            then().
+                    assertThat().
+                    time(Matchers.lessThan(TIME_FOR_SINGLE_REQUEST)).
+                    statusCode(SC_CREATED).
+                    header(CONTENT_TYPE, JSON + UTF_8).
+                    extract().response().as(User.class);
+        } catch (NullPointerException e) {
+            logger.error(NULL_POINTER_EXCEPTION_MESSAGE + e);
+        }
+        catch (AssertionError e) {
+            logger.error(ASSERTION_ERROR_EXCEPTION_MESSAGE + e);
+        }
+
+        return createdUser;
     }
 
-    /**
-     * Performs the PUT method
-     * @param user the data that replaces the old user data
-     * @return current UserService instance
-     */
-    public UserService updateUser (User user){
-        response =
-                given().
-                        header(CONTENT_TYPE, APPLICATION_JSON).
-                        pathParam(ID, user.getId()).
-                        body(user).
-                when().
-                        put(ENDPOINT_WITH_ID, user.getId()).
-                then().
-                        extract().response();
-        saveMetadata(response);
-        return this;
-    }
 
     /**
-     * Performs the DELETE method
-     * @param id of the user that wants to be deleted
-     * @return current UserService instance
+     * Method that edits a user
+     * @param user with the given body to be edited
+     * @return the edited user
      */
-    public UserService deleteUser (int id){
-        response =
-                given().
-                        pathParam(ID, id).
-                when().
-                        delete(ENDPOINT_WITH_ID, id).
-                then().
-                        extract().response();
-        saveMetadata(response);
-        return this;
+    public static User updateUser(User user) {
+        User updatedUser =null;
+        try {
+             updatedUser =
+                    given().
+                            header(CONTENT_TYPE, JSON).
+                            pathParam("id", user.getId()).
+                            body(user).
+                    when().
+                            put(BASE_URL + "/{id}", user.getId()).
+                    then().
+                            assertThat().
+                            time(Matchers.lessThan(TIME_FOR_SINGLE_REQUEST)).
+                            statusCode(SC_OK).
+                            header(CONTENT_TYPE,  JSON + UTF_8).
+                            extract().as(User.class);
+        } catch (NullPointerException e){
+            logger.error(NULL_POINTER_EXCEPTION_MESSAGE, e);
+        }catch (AssertionError e){
+            logger.error(ASSERTION_ERROR_EXCEPTION_MESSAGE, e);
+        }
+        return updatedUser;
     }
 
+
     /**
-     * Method that receives the response and saves header, body, statuscode, and num of users in the body
-     * @param response
+     * Method that deletes the specified user
+     * @param id if the user that wants to be deleted
+     * @return true only if the deletion is successful
      */
-    private void saveMetadata(Response response){
-        statusCode =  response.getStatusCode();
-        header = response.getHeader(CONTENT_TYPE);
-        users = response.as(User[].class);
-        usersLength = users.length;
+    public static boolean deleteUser(int id) {
+        try {
+            given().
+                    pathParam("id", id).
+            when().
+                    delete(BASE_URL + "/{id}", id).
+            then().
+                    assertThat().
+                        time(Matchers.lessThan(TIME_FOR_SINGLE_REQUEST)).
+                        statusCode(SC_OK);
+
+            return true;
+        } catch (NullPointerException e) {
+            logger.error(NULL_POINTER_EXCEPTION_MESSAGE, e);
+        } catch (AssertionError e){
+            logger.error(ASSERTION_ERROR_EXCEPTION_MESSAGE, e);
+        }
+        return false;
     }
+
 
 }

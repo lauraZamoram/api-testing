@@ -29,22 +29,20 @@ api-automation-task/
 │   │       └── utils/
 │   │           ├── TestDataReader.java
 │   │           └── factories/
-│   │               ├── AddressFactory.java
-│   │               ├── CompanyFactory.java
-│   │               ├── GeoFactory.java
-│   │               ├── ServiceObjectFactory.java
-│   │               ├── ServiceObjectFactoryImpl.java
-│   │               ├── UserFactory.java
-│   │               └── UserServiceFactory.java
+│   │               └── UserFactory.java
 │   └── test/
 │       ├── java/
 │       │   ├── data/
-│       │   │   └── UserServiceExpectedResults.java
+│       │   │   └── Messages.java
 │       │   └── tests/
-│       │       └── GETapiMethodTests.java
+│       │       └── ApiUserTests.java
 │       └── resources/
 │           ├── dev.properties
-│           └── qa.properties
+│           ├── qa.properties
+│           ├── junit-platform.properties
+│           ├── log4j2.xml
+│           ├── negative-data-id.csv
+│           └── positive-data-id.csv
 └── target/
 ```
 
@@ -63,14 +61,6 @@ The project uses properties files for environment-specific configurations:
 - `src/test/resources/dev.properties`: Development environment settings
 - `src/test/resources/qa.properties`: QA environment settings
 
-Example properties:
-```
-testdata.users.id.one = 1
-testdata.users.id.two = 2
-testdata.users.total = 10
-testdata.statuscode.ok = 200
-testdata.headers.content-type = application/json; charset=utf-8
-```
 
 ## Dependencies
 
@@ -96,16 +86,10 @@ testdata.headers.content-type = application/json; charset=utf-8
 - Run qa environment: `mvn clean test -Denvironment=qa`
 
 
-## API Endpoints Tested
 
-The project focuses on testing user-related API endpoints:
+## API Endpoints Implemented and tested
 
-- GET /users: Retrieve all users
-- GET /users/{id}: Retrieve a specific user by ID
-
-## API Endpoints Implemented
-
-The project implements user-related API endpoints:
+The project implements and tests user-related API endpoints:
 
 - GET /users: Retrieve all users
 - GET /users/{id}: Retrieve a specific user by ID
